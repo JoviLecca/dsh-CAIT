@@ -4,7 +4,6 @@ import { CatStore } from '../lib/store.js'
 import { registerCatApi } from '../lib/api.js'
 
 let route = null
-let reject = undefined
 const ctx = {
   webServer: {
     register(value) {
@@ -12,12 +11,6 @@ const ctx = {
       return () => {
         route = null
       }
-    },
-  },
-  connection: {
-    requestRejection(req) {
-      if (reject !== undefined) return reject
-      return req.headers.origin === 'https://evil.example' ? 403 : undefined
     },
   },
 }
@@ -46,18 +39,25 @@ try {
   assert.equal(health.status, 200)
   console.log('health', await health.json())
 
-  reject = 401
-  const denied = await call('bootstrap')
-  assert.equal(denied.status, 401)
-  assert.equal(denied.body.ok, false)
-  reject = undefined
-
-  // The Host's requestRejection contract is the origin gate; assert CAIT does
-  // not bypass it for a hostile Origin header. Real DSH admission is exercised
-  // by the installed plugin (the test harness only has this contract mock).
+  // DSH admits the request before the handler runs (`auth: 'required'`), so the
+  // route itself only has to stop a cross-site page reusing the session cookie.
+  // Both browser signals for that are covered here.
   const crossOrigin = await call('bootstrap', {}, { headers: { origin: 'https://evil.example' } })
   assert.equal(crossOrigin.status, 403)
   assert.equal(crossOrigin.body.ok, false)
+  assert.equal(crossOrigin.body.error.code, 'UNAUTHORIZED')
+
+  const crossSite = await call('bootstrap', {}, { headers: { 'sec-fetch-site': 'cross-site' } })
+  assert.equal(crossSite.status, 403)
+  assert.equal(crossSite.body.error.code, 'UNAUTHORIZED')
+
+  const sameOrigin = await call(
+    'bootstrap',
+    {},
+    { headers: { origin, 'sec-fetch-site': 'same-origin' } },
+  )
+  assert.equal(sameOrigin.status, 200)
+  assert.equal(sameOrigin.body.ok, true)
 
   const created = await call('createDocument', {
     name: 'API Test',

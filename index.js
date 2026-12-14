@@ -9,8 +9,13 @@ import { createMtRuntime } from './lib/mt.js'
 export const name = 'dsh-cait'
 
 // Cordis has no optional injection: every entry in this array is a required
-// service. CAIT targets the Web/Desktop composition, where all three exist.
-export const inject = ['tools', 'webServer', 'connection']
+// service. CAIT targets the Web/Desktop composition, where both exist.
+//
+// `connection` used to be here for `connection.requestRejection`; DSH moved
+// route admission into the webserver (upgrade guide v0.2.2-rc.2), so the API
+// route now guards the remaining cross-site case on its own (see
+// crossOriginStatus in lib/api.js).
+export const inject = ['tools', 'webServer']
 
 export const Config = Schema.object({
   dataDir: Schema.string()

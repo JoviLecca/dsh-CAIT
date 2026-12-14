@@ -12,7 +12,7 @@ index.js  apply(ctx)
   ├─ new CatStore({ dataDir, mtRuntime })     服务端状态与全部业务逻辑
   ├─ registerCatTools(ctx, store)             agent 工具（lib/tools.js）
   └─ registerCatApi(ctx, store)               HTTP RPC（lib/api.js）
-        └─ webServer.register('/cait/api')    同源校验 + JSON 信封
+        └─ webServer.register('/cait/api')    DSH 准入 + 同源校验 + JSON 信封
 ```
 
 客户端源码在 `client/`，由 `scripts/build-client.mjs` 用 esbuild 打包成单文件 `client.js`

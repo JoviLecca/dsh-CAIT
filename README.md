@@ -15,8 +15,8 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-cait"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-cait.svg" /></a>
-  <img alt="DSH 0.2.x" src="https://img.shields.io/badge/DSH-0.2.x-4d6bfe.svg" />
-  <img alt="Tests: 51 suites" src="https://img.shields.io/badge/tests-51%20suites-brightgreen.svg" />
+  <img alt="DSH 0.3.x" src="https://img.shields.io/badge/DSH-0.3.x-4d6bfe.svg" />
+  <img alt="Tests: 55 suites" src="https://img.shields.io/badge/tests-55%20suites-brightgreen.svg" />
   <img alt="No API key required" src="https://img.shields.io/badge/API%20key-not%20required-6b7280.svg" />
 </p>
 
@@ -25,7 +25,7 @@ left-sidebar entry, keeps one shared store behind the workbench and twenty agent
 tools, and covers the practical path from importing a source file to exporting a
 translated document.
 
-> **Tested with DSH `0.2.2-rc.1`.** CAIT uses DSH's own model routes and
+> **Tested with DSH `0.3.0-rc.1`.** CAIT uses DSH's own model routes and
 > credentials; it never asks for an API key. The internal fallback provider is
 > still called `mock`, but the UI labels it **Glossary substitution (offline)**.
 
@@ -522,13 +522,13 @@ cannot rot.
 
 ## Development
 
-Requires Node.js 22+ and DSH `0.2.x`. Tested with DSH `0.2.2-rc.1` and Node
+Requires Node.js 22+ and DSH `0.3.x`. Tested with DSH `0.3.0-rc.1` and Node
 `26.7.0`.
 
 ```sh
 npm install        # once
 npm run check      # everything CI runs: lint, format, contracts, tests
-npm test           # just the 51 suites in _dev/
+npm test           # just the 55 suites in _dev/
 ```
 
 `npm run check` is the gate. It runs, in order:
@@ -544,7 +544,7 @@ npm test           # just the 51 suites in _dev/
 | `check:shared` | client and server agree on shared constants |
 | `check:api` | every RPC handler exists on the store and every client call exists |
 | `check:client` | `client.js` on disk equals what `client/` builds |
-| `test` | 51 suites in `_dev/`, run one process at a time |
+| `test` | 55 suites in `_dev/`, run one process at a time |
 
 `npm run bench` measures the scale paths (`--segments 20000 --tm 10000` by
 default); use it before changing anything the numbers depend on.
@@ -582,8 +582,9 @@ GitHub with a release.
 
 ## Security model
 
-- The Host API is mounted at `/cait/api`, restricted to same-origin/trusted
-  requests by `ctx.connection.requestRejection`.
+- The Host API is mounted at `/cait/api`. DSH's own route admission guards it
+  (authenticated by default), and `lib/api.js` rejects requests whose `Origin`
+  does not match the serving `Host`.
 - RPC bodies are JSON, capped at 32 MB, and return `413 BODY_TOO_LARGE` beyond
   that.
 - `clearTM` / `clearGlossary` require `params.confirm === true` in addition to

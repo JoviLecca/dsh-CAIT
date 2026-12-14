@@ -6,7 +6,10 @@ import { join } from 'node:path'
 import * as plugin from '../index.js'
 
 assert.equal(plugin.name, 'dsh-cait')
-assert.deepEqual(plugin.inject, ['tools', 'webServer', 'connection'])
+// No `connection`: DSH moved route admission into the webserver (upgrade guide
+// v0.2.2-rc.2) and removed `connection.requestRejection`, which CAIT called on
+// every API request.
+assert.deepEqual(plugin.inject, ['tools', 'webServer'])
 assert.deepEqual(plugin.Config({}), { dataDir: '' })
 assert.deepEqual(plugin.Config({ dataDir: '' }), { dataDir: '' })
 
@@ -37,11 +40,6 @@ const ctx = {
       return () => {
         route = null
       }
-    },
-  },
-  connection: {
-    requestRejection() {
-      return undefined
     },
   },
   effect(factory) {

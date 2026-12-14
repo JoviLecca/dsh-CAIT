@@ -16,8 +16,8 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-cait"><img alt="npm バージョン" src="https://img.shields.io/npm/v/dsh-cait.svg" /></a>
-  <img alt="DSH 0.2.x" src="https://img.shields.io/badge/DSH-0.2.x-4d6bfe.svg" />
-  <img alt="テスト 51 スイート" src="https://img.shields.io/badge/tests-51%20suites-brightgreen.svg" />
+  <img alt="DSH 0.3.x" src="https://img.shields.io/badge/DSH-0.3.x-4d6bfe.svg" />
+  <img alt="テスト 55 スイート" src="https://img.shields.io/badge/tests-55%20suites-brightgreen.svg" />
   <img alt="API キー不要" src="https://img.shields.io/badge/API%20key-not%20required-6b7280.svg" />
 </p>
 
@@ -25,7 +25,7 @@ CAIT は DSH Web UI と DSH デスクトップに CAT ワークベンチを追�
 エントリから開き、ワークベンチと 21 のエージェントツールが 1 つのストアを共有するため、
 ソースファイルのインポートから訳文のエクスポートまでを一通りこなせます。
 
-> **DSH `0.2.2-rc.1` で動作確認済み。** CAIT は DSH 自身のモデルルートと認証情報を
+> **DSH `0.3.0-rc.1` で動作確認済み。** CAIT は DSH 自身のモデルルートと認証情報を
 > 使うため、API キーを要求しません。内部のフォールバックプロバイダは今も `mock` と
 > いう名前ですが、UI では **用語置換（オフライン）** と表示されます。
 
@@ -449,12 +449,12 @@ cait/
 
 ## 開発
 
-Node.js 22+ と DSH `0.2.x` が必要です。DSH `0.2.2-rc.1` と Node `26.7.0` で動作確認済み。
+Node.js 22+ と DSH `0.3.x` が必要です。DSH `0.3.0-rc.1` と Node `26.7.0` で動作確認済み。
 
 ```sh
 npm install        # 最初の 1 回だけ
 npm run check      # CI と同じ一式：lint、整形、契約チェック、テスト
-npm test           # _dev/ の 51 スイートだけ
+npm test           # _dev/ の 55 スイートだけ
 ```
 
 `npm run check` が唯一のゲートで、次の順に走ります:
@@ -470,7 +470,7 @@ npm test           # _dev/ の 51 スイートだけ
 | `check:shared` | クライアントとサーバーの共有定数が一致している |
 | `check:api` | 全 RPC ハンドラがストアにあり、クライアントの呼び出しも実在する |
 | `check:client` | ディスク上の `client.js` が `client/` のビルド結果と一致する |
-| `test` | `_dev/` の 51 スイートを 1 プロセスずつ実行 |
+| `test` | `_dev/` の 55 スイートを 1 プロセスずつ実行 |
 
 `npm run bench` は規模の経路を測ります（既定は `--segments 20000 --tm 10000`）。
 これらの数値に関わる変更の前に一度走らせてください。
@@ -507,8 +507,8 @@ npm publish
 
 ## セキュリティモデル
 
-- Host API は `/cait/api` にマウントされ、`ctx.connection.requestRejection` によって
-  同一オリジン / 信頼済みリクエストに制限されます。
+- Host API は `/cait/api` にマウントされます。DSH 自身のルート受付が既定で認証を
+  要求し、さらに `lib/api.js` が `Origin` と `Host` の不一致なリクエストを拒否します。
 - RPC のボディは JSON で 32 MB まで。超過すると `413 BODY_TOO_LARGE` を返します。
 - `clearTM` / `clearGlossary` はブラウザの信頼チェックに加えて `params.confirm === true`
   を要求します。UI は送信前に確認します。

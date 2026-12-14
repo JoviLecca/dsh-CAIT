@@ -4,6 +4,29 @@ All notable changes to CAIT are documented here. The project follows
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.1.9] - 2026-12-14
+
+### Fixed
+
+- The Host API works on DSH `0.3.0-rc.1` again. Route admission moved into the
+  webserver and `connection.requestRejection` was removed, so every `/cait/api`
+  request threw and the workbench showed "CAIT 服务发生内部错误" in place of the
+  panel. The Host half no longer injects `connection`: routes now rely on DSH's
+  default `required` admission plus a `Host`/`Origin` check in `lib/api.js`,
+  and `_dev/test-client-apply.mjs` exercises the client bundle against a fake
+  runtime so a broken module contract fails in CI (`index.js`, `lib/api.js`).
+- Model routes are discovered without the removed `loader` service. The
+  configured-provider set comes from `llm.listConfigurableProviders()` and
+  falls back to `loader.entries()` on hosts that still have it (`lib/mt.js`).
+
+### Changed
+
+- `engines.dsh` is `>=0.2.2-rc.3 || >=0.3.0-rc.1`. `webServer.register` gained
+  its `auth` policy and lost `connection.requestRejection` in the release after
+  `0.2.2-rc.2`, so an older host would serve the CAIT API unauthenticated.
+- The READMEs and `docs/ARCHITECTURE.md` describe the new admission model, name
+  DSH `0.3.0-rc.1` as the verified version, and report the current suite count.
+
 ## [1.1.8] - 2026-11-10
 
 ### Added

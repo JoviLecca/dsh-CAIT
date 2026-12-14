@@ -15,15 +15,15 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-cait"><img alt="npm 版本" src="https://img.shields.io/npm/v/dsh-cait.svg" /></a>
-  <img alt="DSH 0.2.x" src="https://img.shields.io/badge/DSH-0.2.x-4d6bfe.svg" />
-  <img alt="51 套测试" src="https://img.shields.io/badge/tests-51%20suites-brightgreen.svg" />
+  <img alt="DSH 0.3.x" src="https://img.shields.io/badge/DSH-0.3.x-4d6bfe.svg" />
+  <img alt="55 套测试" src="https://img.shields.io/badge/tests-55%20suites-brightgreen.svg" />
   <img alt="无需 API Key" src="https://img.shields.io/badge/API%20key-not%20required-6b7280.svg" />
 </p>
 
 CAIT 为 DSH Web UI 和 DSH 桌面端增加一个 CAT 翻译工作台。它从左侧栏入口打开，
 工作台与二十一个 Agent 工具共用一个数据存储，覆盖从导入源文件到导出译文的完整流程。
 
-> **已在 DSH `0.2.2-rc.1` 中验证。** CAIT 使用 DSH 自己的模型路由和凭据，
+> **已在 DSH `0.3.0-rc.1` 中验证。** CAIT 使用 DSH 自己的模型路由和凭据，
 > 不会要求用户填写 API Key。内部回退提供方仍叫 `mock`，界面显示为
 > **术语替换（离线）**。
 
@@ -424,13 +424,13 @@ cait/
 
 ## 开发
 
-需要 Node.js 22+ 和 DSH `0.2.x`。已在 DSH `0.2.2-rc.1`、Node `26.7.0`
+需要 Node.js 22+ 和 DSH `0.3.x`。已在 DSH `0.3.0-rc.1`、Node `26.7.0`
 中测试。
 
 ```sh
 npm install        # 只需一次
 npm run check      # CI 跑的整套：lint、格式化、契约检查、测试
-npm test           # 只跑 _dev/ 里的 51 个套件
+npm test           # 只跑 _dev/ 里的 55 个套件
 ```
 
 `npm run check` 是唯一门槛，按顺序执行：
@@ -446,7 +446,7 @@ npm test           # 只跑 _dev/ 里的 51 个套件
 | `check:shared` | 客户端与服务端的共享常量一致 |
 | `check:api` | 每个 RPC handler 在 store 上存在，客户端调用的方法也都存在 |
 | `check:client` | 磁盘上的 `client.js` 与 `client/` 构建结果一致 |
-| `test` | `_dev/` 的 51 个套件，逐个进程运行 |
+| `test` | `_dev/` 的 55 个套件，逐个进程运行 |
 
 `npm run bench` 用来测量规模路径（默认 `--segments 20000 --tm 10000`）；
 改动与这些数字相关的东西之前先跑一遍。
@@ -481,8 +481,8 @@ GitHub release 发布。
 
 ## 安全模型
 
-- Host API 挂载在 `/cait/api`，通过 `ctx.connection.requestRejection`
-  限制为同源/受信任请求。
+- Host API 挂载在 `/cait/api`，先由 DSH 自己的路由准入把关（默认要求认证），
+  再由 `lib/api.js` 拒绝 `Origin` 与当前 `Host` 不一致的请求。
 - RPC 请求体为 JSON，上限 32 MB；超过时返回 `413 BODY_TOO_LARGE`。
 - `clearTM` / `clearGlossary` 除了浏览器信任检查外，还要求
   `params.confirm === true`；UI 会在发送前询问。
